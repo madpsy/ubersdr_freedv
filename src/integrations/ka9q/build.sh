@@ -12,6 +12,37 @@
 
 set -euo pipefail
 
+# ---------------------------------------------------------------------------
+# Install build dependencies (Debian/Ubuntu only, skipped on other distros)
+# ---------------------------------------------------------------------------
+if command -v apt-get &>/dev/null; then
+    APT_DEPS=(
+        build-essential
+        cmake
+        git
+        zip
+        libgtk-3-dev      # required by wxWidgets (GUI) during cmake configure
+        libpulse-dev      # PulseAudio audio backend
+        libdbus-1-dev     # D-Bus / rtkit real-time threading
+        libspeexdsp-dev   # SpeexDSP (optional but avoids static build)
+        libsamplerate0-dev # libsamplerate (optional but avoids static build)
+    )
+    MISSING=()
+    for pkg in "${APT_DEPS[@]%%#*}"; do
+        pkg="${pkg// /}"  # trim whitespace
+        [[ -z "$pkg" ]] && continue
+        if ! dpkg -s "$pkg" &>/dev/null 2>&1; then
+            MISSING+=("$pkg")
+        fi
+    done
+    if [[ ${#MISSING[@]} -gt 0 ]]; then
+        echo "==> Installing missing dependencies: ${MISSING[*]}"
+        sudo apt-get install -y "${MISSING[@]}"
+    else
+        echo "==> All build dependencies already installed."
+    fi
+fi
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 BUILD_DIR="${1:-${REPO_ROOT}/build_linux}"
