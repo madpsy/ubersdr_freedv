@@ -21,6 +21,9 @@ if command -v apt-get &>/dev/null; then
         cmake
         git
         zip
+        autoconf          # required by opus build inside RADE (autoreconf)
+        automake          # required by opus build inside RADE
+        libtool           # required by opus build inside RADE
         libgtk-3-dev      # required by wxWidgets (GUI) during cmake configure
         libpulse-dev      # PulseAudio audio backend
         libdbus-1-dev     # D-Bus / rtkit real-time threading
